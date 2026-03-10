@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Curated by You | Personal Store</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        /* Modern CSS Reset & Variables */
+        :root {
+            --bg-color: #113f6d;
+            --text-primary: #c532be;
+            --text-secondary: #6c757d;
+            --accent-color: #000000;
+            --card-bg: #ffffff;
+            --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            padding-bottom: 100px; /* Space for sticky footer */
+        }
+
+        /* Header & Hero */
+        header {
+            text-align: center;
+            padding: 4rem 2rem 2rem;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+            margin-bottom: 0.5rem;
+        }
+
+        header p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        /* Product Grid */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+
+        /* Product Card */
+        .product-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+            transition: var(--transition);
+            position: relative;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+        }
+
+        .product-card.selected {
+            border-color: var(--accent-color);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            transition: var(--transition);
+        }
+
+        .product-card:hover .product-image {
+            transform: scale(1.05);
+        }
+
+        .img-wrapper {
+            overflow: hidden;
+        }
+
+        .product-info {
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .product-details h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.2rem;
+        }
+
+        .product-details p {
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        /* Custom Checkbox */
+        .select-box {
+            width: 24px;
+            height: 24px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .product-card.selected .select-box {
+            background-color: var(--accent-color);
+            border-color: var(--accent-color);
+        }
+
+        .product-card.selected .select-box::after {
+            content: '✓';
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        /* Sticky Bottom Action Bar */
+        .sticky-footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid #eee;
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transform: translateY(100%);
+            transition: transform 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            z-index: 100;
+        }
+
+        .sticky-footer.visible {
+            transform: translateY(0);
+        }
+
+        .summary {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .btn-checkout {
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-checkout:hover {
+            opacity: 0.8;
+            transform: scale(1.02);
+        }
+
+        /* Cart View (Simulated Redirect Page) */
+        #cart-view {
+            display: none;
+            max-width: 600px;
+            margin: 4rem auto;
+            background: white;
+            padding: 3rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.05);
+            text-align: center;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 1rem 0;
+            border-bottom: 1px solid #eee;
+            text-align: left;
+        }
+
+        .back-btn {
+            background: transparent;
+            border: 1px solid var(--accent-color);
+            color: var(--accent-color);
+            padding: 0.8rem 1.5rem;
+            border-radius: 30px;
+            cursor: pointer;
+            margin-top: 2rem;
+            font-weight: 600;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="store-view">
+        <header>
+            <h1>Awesome Wooden Crafts's Store</h1>
+            <p>Select multiple items to build your custom bundle.</p>
+        </header>
+
+        <div class="container">
+            <div class="product-grid" id="product-grid">
+                </div>
+        </div>
+
+        <div class="sticky-footer" id="sticky-footer">
+            <div class="summary">
+                <span id="selected-count">0</span> items selected &nbsp;|&nbsp; Total: $<span id="total-price">0.00</span>
+            </div>
+            <button class="btn-checkout" onclick="redirectToCart()">Add to Cart & Checkout →</button>
+        </div>
+    </div>
+
+    <div id="cart-view">
+        <h2 style="font-size: 2rem; margin-bottom: 1rem;">Your Cart</h2>
+        <p style="color: var(--text-secondary); margin-bottom: 2rem;">Ready for the next step.</p>
+        
+        <div id="cart-items-list">
+            </div>
+        
+        <h3 style="margin-top: 2rem; font-size: 1.5rem;">Subtotal: $<span id="cart-total">0.00</span></h3>
+        
+        <button class="btn-checkout" style="width: 100%; margin-top: 1.5rem;">Proceed to Payment</button>
+        <button class="back-btn" onclick="backToStore()">← Continue Shopping</button>
+    </div>
+
+    <script>
+        // Mock Product Data
+        const products = [
+            { id: 1, name: 'spices Box(4partition)', price: 120.00, img: 'C:\\Users\\Awesome WoodenCrafts\\Desktop\\Amazone\\Spices box\\4 part\\4.jpg' },
+            { id: 2, name: 'spices Box(7partition)', price: 150.00, img: 'C:\\Users\\Awesome WoodenCrafts\\Desktop\\Amazone\\Spices box\\7part\\1.png' },
+            { id: 3, name: 'spices Box(12partition)', price: 200.00, img: 'C:\\Users\\Awesome WoodenCrafts\\Desktop\\Amazone\\Spices box\\9 partr\\1.png' },
+            { id: 4, name: 'Watch Winder (Sheesham)', price: 85.50, img: 'C:\\Users\\Awesome WoodenCrafts\\Desktop\\Amazone\\Watch winnder\\Sheesham\\1 pattern\\3.jpg' },
+            { id: 5, name: 'Watch Winder (Steemeach)', price: 45.00, img: 'C:\\Users\\Awesome WoodenCrafts\\Desktop\\Amazone\\Watch winnder\\Steam Beach\\2.jpg' },
+            { id: 6, name: 'Watch Box(single)', price: 150.00, img: 'C:\\Users\\Awesome WoodenCrafts\\Desktop\\Amazone\\Watch Box\\single\\jy.jpg' },
+            { id: 7, name: 'Watch Box(6watches)', price: 150.00, img: 'C:\\Users\\Awesome WoodenCrafts\\Desktop\\Amazone\\Watch Box\\6 sets\\unnamed.jpg' },
+            { id: 8, name: 'Watch Box(12watches)', price: 150.00, img: 'C:\\Users\\Awesome WoodenCrafts\\Desktop\\Amazone\\Watch Box\\12 sets\\1.png' },
+            { id: 9, name: 'Desk Lamp(Dog)', price: 32.00, img: 'C:\\Users\\Awesome WoodenCrafts\\Desktop\\Amazone\\Dog Lamp\\1.jpg' },
+            { id: 10, name: 'Bamboo Cutting Board', price: 40.00, img: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=600&q=80' },
+            { id: 11, name: 'Wooden Coasters (Set of 4)', price: 25.00, img: 'https://images.unsplash.com/photo-1519710164239-da123dc03ef4?auto=format&fit=crop&w=600&q=80' },
+            { id: 12, name: 'Handcrafted Wooden Bowl', price: 60.00, img: 'https://images.unsplash.com/photo-1503602642458-232111445657?auto=format&fit=crop&w=600&q=80' }
+        ];
+
+        let selectedItems = new Set(); // Stores IDs of selected products
+
+        // Render products to the DOM
+        const grid = document.getElementById('product-grid');
+        
+        products.forEach(product => {
+            const card = document.createElement('div');
+            card.className = 'product-card';
+            card.id = `product-${product.id}`;
+            card.onclick = () => toggleSelect(product.id);
+            
+            card.innerHTML = `
+                <div class="img-wrapper">
+                    <img src="${product.img}" alt="${product.name}" class="product-image">
+                </div>
+                <div class="product-info">
+                    <div class="product-details">
+                        <h3>${product.name}</h3>
+                        <p>$${product.price.toFixed(2)}</p>
+                    </div>
+                    <div class="select-box"></div>
+                </div>
+            `;
+            grid.appendChild(card);
+        });
+
+        // Handle item selection
+        function toggleSelect(id) {
+            const card = document.getElementById(`product-${id}`);
+            
+            if (selectedItems.has(id)) {
+                selectedItems.delete(id);
+                card.classList.remove('selected');
+            } else {
+                selectedItems.add(id);
+                card.classList.add('selected');
+            }
+            
+            updateFooter();
+        }
+
+        // Update sticky footer values and visibility
+        function updateFooter() {
+            const footer = document.getElementById('sticky-footer');
+            const countSpan = document.getElementById('selected-count');
+            const priceSpan = document.getElementById('total-price');
+            
+            if (selectedItems.size > 0) {
+                footer.classList.add('visible');
+            } else {
+                footer.classList.remove('visible');
+            }
+
+            let total = 0;
+            selectedItems.forEach(id => {
+                const product = products.find(p => p.id === id);
+                total += product.price;
+            });
+
+            countSpan.innerText = selectedItems.size;
+            priceSpan.innerText = total.toFixed(2);
+        }
+
+        // Simulate Redirect to Cart
+        function redirectToCart() {
+            document.getElementById('store-view').style.display = 'none';
+            document.getElementById('cart-view').style.display = 'block';
+            window.scrollTo(0, 0);
+            
+            renderCart();
+        }
+
+        // Render Cart items
+        function renderCart() {
+            const cartList = document.getElementById('cart-items-list');
+            const cartTotal = document.getElementById('cart-total');
+            cartList.innerHTML = '';
+            
+            let total = 0;
+
+            selectedItems.forEach(id => {
+                const product = products.find(p => p.id === id);
+                total += product.price;
+                
+                cartList.innerHTML += `
+                    <div class="cart-item">
+                        <strong>${product.name}</strong>
+                        <span>$${product.price.toFixed(2)}</span>
+                    </div>
+                `;
+            });
+
+            cartTotal.innerText = total.toFixed(2);
+        }
+
+        // Go back to store
+        function backToStore() {
+            document.getElementById('cart-view').style.display = 'none';
+            document.getElementById('store-view').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
